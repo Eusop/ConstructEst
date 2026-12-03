@@ -32,6 +32,7 @@ const ACTION_STYLES = {
   // Price changes carry a quotation file (see upsertStoreMaterialPrice), so they stand out.
   store_price_changed: { icon: SwapHorizRoundedIcon, iconBg: colors.iconOrangeBg, iconFg: colors.iconOrangeFg },
   store_price_removed: { icon: DeleteOutlineRoundedIcon, iconBg: colors.iconRedBg, iconFg: colors.iconRedFg },
+  shared_project_removed: { icon: BlockRoundedIcon, iconBg: colors.iconRedBg, iconFg: colors.iconRedFg },
 };
 
 const DEFAULT_STYLE = { icon: CategoryRoundedIcon, iconBg: colors.iconBlueBg, iconFg: colors.iconBlueFg };

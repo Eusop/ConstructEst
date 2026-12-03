@@ -10,6 +10,7 @@ import {
   getGlobalConstants, updateGlobalConstants,
   getGlobalDesignOverrides, updateGlobalDesignOverrides,
   listAdminActivity,
+  listSharedProjects, removeSharedProject,
 } from '../controllers/admin.controller.js';
 import { listStores } from '../controllers/stores.controller.js';
 
@@ -28,6 +29,9 @@ router.delete('/users/:id', deleteUser);
 // Read-only, no create/update/delete route for this. Entries only get
 // written as a side effect of the admin actions above.
 router.get('/activity-log', listAdminActivity);
+
+router.get('/shared-projects', listSharedProjects);
+router.post('/shared-projects/:id/remove', removeSharedProject);
 
 router.get('/materials', listMaterials);
 router.post('/materials', createMaterial);

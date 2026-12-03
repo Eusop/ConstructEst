@@ -9,9 +9,10 @@ import AdminWelcomeCard from '../components/AdminWelcomeCard';
 import StatCard from '../../features/dashboard/components/StatCard';
 import ProjectStatsSection from '../../features/dashboard/components/ProjectStatsSection';
 import RecentActivity from '../../features/dashboard/components/RecentActivity';
+import ExploreSummaryCard from '../components/ExploreSummaryCard';
 import { useAdminActivity } from '../context/AdminActivityContext';
 import { useAdminStores } from '../context/AdminStoresContext';
-import { listAdminUsers } from '../services/adminService';
+import { listAdminUsers, listSharedProjects } from '../services/adminService';
 import { formatRelativeTime } from '../../utils/formatRelativeTime';
 import { ADMIN_ROUTES } from '../../routes/paths';
 import { colors } from '../../theme/palette';
@@ -25,7 +26,8 @@ import { colors } from '../../theme/palette';
  * JS because the two are different structures, like DashboardPage's isTabletUp.
  * Every stat is real (Total/Active Users from GET /api/admin/users) or
  * session data that starts at zero (Hardware Stores, see AdminStoresContext).
- * Recent activity fills from the saved log (see AdminActivityContext).
+ * Recent activity fills from the saved log (see AdminActivityContext). The
+ * Explore card shows shared projects, saves and the most saved one.
  */
 function AdminDashboardPage() {
   const theme = useTheme();
@@ -34,6 +36,18 @@ function AdminDashboardPage() {
   const { activities } = useAdminActivity();
   const { stores } = useAdminStores();
   const [userCounts, setUserCounts] = useState({ total: 0, active: 0 });
+  const [exploreSummary, setExploreSummary] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    // Shared projects, saves and the most saved one (see ExploreSummaryCard).
+    listSharedProjects()
+      .then(({ summary }) => { if (!cancelled) setExploreSummary(summary); })
+      .catch(() => { if (!cancelled) setExploreSummary({ sharedCount: 0, totalSaves: 0, mostSaved: null }); });
+    return () => {
+      cancelled = true;
+    };
+  }, [activities.length]);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,6 +129,10 @@ function AdminDashboardPage() {
           </Box>
         </>
       )}
+
+      <Box sx={{ mb: 2.5, flexShrink: 0 }}>
+        <ExploreSummaryCard summary={exploreSummary} showLink />
+      </Box>
 
       <RecentActivity activities={displayActivities} />
     </Box>

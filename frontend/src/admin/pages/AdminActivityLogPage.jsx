@@ -12,6 +12,7 @@ import GroupRoundedIcon from '@mui/icons-material/GroupRounded';
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
 import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import EmptyState from '../components/EmptyState';
 import { listAdminActivityLog, downloadQuotationFile } from '../services/adminService';
 import { useAdminToast } from '../context/AdminToastContext';
@@ -20,6 +21,7 @@ import { colors } from '../../theme/palette';
 const CATEGORIES = [
   { value: 'user_management', label: 'User Management', icon: GroupRoundedIcon, iconBg: colors.iconBlueBg, iconFg: colors.iconBlueFg },
   { value: 'store_management', label: 'Store Management', icon: StorefrontRoundedIcon, iconBg: colors.iconOrangeBg, iconFg: colors.iconOrangeFg },
+  { value: 'shared_projects', label: 'Shared Projects', icon: SearchRoundedIcon, iconBg: colors.iconPurpleBg, iconFg: colors.iconPurpleFg },
 ];
 
 function formatDateTime(value) {
@@ -29,7 +31,7 @@ function formatDateTime(value) {
 /**
  * Admin activity log: a saved history of what admins have done (see
  * logAdminActivity in admin.controller.js and the admin_activity_log table),
- * split into the two tabs below. Read-only: there is no edit or delete control
+ * split into the tabs below. Read-only: there is no edit or delete control
  * here, and the backend has no route that could change an entry. This is the
  * permanent record, not the session-only "Recent activity" widget on the
  * Dashboard (see AdminActivityContext).

@@ -13,6 +13,7 @@ import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded';
 import CategoryRoundedIcon from '@mui/icons-material/CategoryRounded';
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded';
 import BrandMark from '../../components/BrandMark';
@@ -27,6 +28,8 @@ const NAV_ITEMS = [
   { label: 'User Management', icon: GroupRoundedIcon, to: ADMIN_ROUTES.USERS },
   { label: 'Hardware Stores', icon: StorefrontRoundedIcon, to: ADMIN_ROUTES.STORES },
   { label: 'Materials & Brands', icon: CategoryRoundedIcon, to: ADMIN_ROUTES.MATERIALS },
+  // Same icon as Explore in the user module.
+  { label: 'Shared Projects', icon: SearchRoundedIcon, to: ADMIN_ROUTES.SHARED_PROJECTS },
   { label: 'Activity Log', icon: HistoryRoundedIcon, to: ADMIN_ROUTES.ACTIVITY_LOG },
   { label: 'Estimation Settings', icon: TuneRoundedIcon, to: ADMIN_ROUTES.SETTINGS },
 ];

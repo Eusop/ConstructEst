@@ -2,21 +2,29 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
+import Button from '@mui/material/Button';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import SharedFloorPlan from './SharedFloorPlan';
 import { formatMeasurement, formatPeso, formatQuantity } from '../../../utils/formatNumbers';
 import { colors } from '../../../theme/palette';
 
+const sharedDate = (value) => new Date(value).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 const pill = (bg, fg) => ({ bgcolor: bg, color: fg, borderRadius: 999, px: 1, py: 0.2 });
 
 /**
  * One shared project in the Explore feed: its name and size (never the owner
  * or location), its cost at today's prices and key quantities. Click opens details.
+ * Other users' projects have a Save button; the viewer's own show when they
+ * were shared, whether the floor plan is included, and a Stop sharing button.
  *
  * @param {object} props
  * @param {object} props.project Item from GET /api/explore.
  * @param {() => void} props.onOpen
+ * @param {() => void} props.onToggleSave
+ * @param {() => void} props.onUnshare
+ * @param {boolean} [props.saving]
  */
-function ExploreProjectCard({ project, onOpen }) {
+function ExploreProjectCard({ project, onOpen, onToggleSave, onUnshare, saving = false }) {
   return (
     <Paper
       elevation={0}
@@ -45,7 +53,38 @@ function ExploreProjectCard({ project, onOpen }) {
             <Typography sx={{ fontSize: '0.72rem', fontWeight: 700 }}>Your project</Typography>
           </Box>
         )}
+        {project.isYours && (
+          <Button
+            size="small"
+            disabled={saving}
+            // Keep the click from also opening the details.
+            onClick={(event) => { event.stopPropagation(); onUnshare(); }}
+            onKeyDown={(event) => event.stopPropagation()}
+            sx={{ minWidth: 0, px: 1, color: colors.iconRedFg, fontWeight: 700, fontSize: '0.78rem' }}
+          >
+            Stop sharing
+          </Button>
+        )}
+        {!project.isYours && (
+          <Button
+            size="small"
+            disabled={saving}
+            aria-pressed={project.isSaved}
+            // Keep the click from also opening the details.
+            onClick={(event) => { event.stopPropagation(); onToggleSave(); }}
+            onKeyDown={(event) => event.stopPropagation()}
+            startIcon={<StarRoundedIcon sx={{ color: project.isSaved ? colors.iconOrangeFg : 'text.disabled' }} />}
+            sx={{ minWidth: 0, px: 1, color: 'text.primary', fontWeight: 700, fontSize: '0.78rem' }}
+          >
+            {project.isSaved ? 'Saved' : 'Save'}
+          </Button>
+        )}
       </Stack>
+      {project.isYours && project.sharedAt && (
+        <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', mt: -0.5 }}>
+          Shared {sharedDate(project.sharedAt)} · Floor plan {project.hasFloorPlan ? 'included' : 'not included'}
+        </Typography>
+      )}
 
       {project.hasFloorPlan && <SharedFloorPlan projectId={project.id} height={140} />}
 

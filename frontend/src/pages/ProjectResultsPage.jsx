@@ -7,6 +7,7 @@ import Divider from '@mui/material/Divider';
 import CircularProgress from '@mui/material/CircularProgress';
 import Button from '@mui/material/Button';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import FloorPlanPreviewCard from '../features/projects/components/FloorPlanPreviewCard';
 import ExtractedMeasurementsCard from '../features/projects/components/ExtractedMeasurementsCard';
 import NoActiveProjectState from '../features/projects/components/NoActiveProjectState';
@@ -95,7 +96,17 @@ function ProjectResultsPage() {
           />
           <ExtractedMeasurementsCard storeys={activeProject.storeys} />
           <ShareProjectControl />
-          <Box sx={{ display: 'flex', justifyContent: { xs: 'stretch', sm: 'flex-end' } }}>
+          {/* Phones: View estimate on top, full width. */}
+          <Stack direction={{ xs: 'column-reverse', sm: 'row' }} spacing={1.25} sx={{ justifyContent: 'flex-end' }}>
+            {/* Opens Explore already searched with this project's floor area, storeys and budget. */}
+            <Button
+              onClick={() => navigate(`${ROUTES.EXPLORE}?similarTo=${activeProject.id}`)}
+              variant="outlined"
+              startIcon={<SearchRoundedIcon />}
+              sx={{ width: { xs: '100%', sm: 'auto' }, minHeight: { xs: 46, sm: 'auto' } }}
+            >
+              Find similar projects
+            </Button>
             <Button
               onClick={() => navigate(ROUTES.MATERIAL_ESTIMATION)}
               variant="contained"
@@ -113,7 +124,7 @@ function ProjectResultsPage() {
             >
               View estimate
             </Button>
-          </Box>
+          </Stack>
         </Stack>
       </Paper>
     </Stack>

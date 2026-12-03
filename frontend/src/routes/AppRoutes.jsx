@@ -29,6 +29,7 @@ import AdminStoresPage from '../admin/pages/AdminStoresPage';
 import AdminMaterialsPage from '../admin/pages/AdminMaterialsPage';
 import AdminActivityLogPage from '../admin/pages/AdminActivityLogPage';
 import AdminSettingsPage from '../admin/pages/AdminSettingsPage';
+import AdminSharedProjectsPage from '../admin/pages/AdminSharedProjectsPage';
 import { AdminStoresProvider } from '../admin/context/AdminStoresContext';
 import { AdminActivityProvider } from '../admin/context/AdminActivityContext';
 import { AdminToastProvider } from '../admin/context/AdminToastContext';
@@ -101,6 +102,7 @@ function AppRoutes() {
         <Route path={ADMIN_ROUTES.USERS} element={<AdminUsersPage />} />
         <Route path={ADMIN_ROUTES.STORES} element={<AdminStoresPage />} />
         <Route path={ADMIN_ROUTES.MATERIALS} element={<AdminMaterialsPage />} />
+        <Route path={ADMIN_ROUTES.SHARED_PROJECTS} element={<AdminSharedProjectsPage />} />
         <Route path={ADMIN_ROUTES.ACTIVITY_LOG} element={<AdminActivityLogPage />} />
         <Route path={ADMIN_ROUTES.SETTINGS} element={<AdminSettingsPage />} />
         <Route path={ADMIN_ROUTES.PROFILE} element={<ProfilePage />} />

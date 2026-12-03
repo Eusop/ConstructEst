@@ -64,6 +64,7 @@ function toContextProject(serverProject, extra = {}) {
     // Explore Projects sharing (migration 046), off by default.
     shareInExplore: Boolean(serverProject.shareInExplore),
     shareFloorPlan: Boolean(serverProject.shareFloorPlan),
+    exploreRemovedReason: serverProject.exploreRemovedReason ?? null,
     brandSelection: null,
     createdAt: new Date(serverProject.createdAt).getTime(),
     estimation: null,
@@ -257,6 +258,7 @@ export function ProjectsProvider({ children }) {
       setActiveProject,
       deleteProject,
       updateActiveProject,
+      updateProjectById,
       refreshActiveProjectEstimation,
     }),
     [
@@ -273,6 +275,7 @@ export function ProjectsProvider({ children }) {
       setActiveProject,
       deleteProject,
       updateActiveProject,
+      updateProjectById,
       refreshActiveProjectEstimation,
     ],
   );

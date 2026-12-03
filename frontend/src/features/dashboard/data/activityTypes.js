@@ -5,6 +5,7 @@ import SellRoundedIcon from '@mui/icons-material/SellRounded';
 import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import InfoRoundedIcon from '@mui/icons-material/InfoRounded';
+import BlockRoundedIcon from '@mui/icons-material/BlockRounded';
 import { colors } from '../../../theme/palette';
 
 /**
@@ -27,6 +28,8 @@ export const ACTIVITY_TYPES = {
   // saved entries instead of just the current session.
   estimation_recomputed: { icon: CheckCircleRoundedIcon, iconBg: colors.iconGreenBg, iconFg: colors.iconGreenFg },
   brand_selection_saved: { icon: SellRoundedIcon, iconBg: colors.iconOrangeBg, iconFg: colors.iconOrangeFg },
+  // An admin took one of the user's projects out of Explore (removeSharedProject).
+  explore_removed: { icon: BlockRoundedIcon, iconBg: colors.iconRedBg, iconFg: colors.iconRedFg },
 };
 
 /** Fallback presentation for any activity `type` not (yet) registered above. */

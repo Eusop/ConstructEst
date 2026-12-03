@@ -28,8 +28,10 @@ const CELL = { fontSize: '0.8rem', py: 0.75, px: 1 };
  * @param {object} props
  * @param {number|null} props.projectId Null keeps the dialog closed.
  * @param {() => void} props.onClose
+ * @param {(id: number) => void} props.onUnshare Stop sharing, shown on the viewer's own project.
+ * @param {boolean} [props.busy]
  */
-function ExploreDetailDialog({ projectId, onClose }) {
+function ExploreDetailDialog({ projectId, onClose, onUnshare, busy = false }) {
   const isMobile = useIsMobile();
   const [detail, setDetail] = useState(null);
   const [error, setError] = useState('');
@@ -103,6 +105,11 @@ function ExploreDetailDialog({ projectId, onClose }) {
         )}
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 1.5 }}>
+        {detail?.isYours && (
+          <Button onClick={() => onUnshare(detail.id)} disabled={busy} sx={{ color: colors.iconRedFg, mr: 'auto' }}>
+            Stop sharing
+          </Button>
+        )}
         <Button onClick={onClose}>Close</Button>
       </DialogActions>
     </Dialog>

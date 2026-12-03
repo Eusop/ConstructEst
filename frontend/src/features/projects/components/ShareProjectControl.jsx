@@ -22,7 +22,8 @@ const SWITCH_SX = {
  * "Share in Explore" switches for the active project. Only shown for Complete
  * projects. Off by default; others then see its name, size, cost and
  * materials, never its owner or location. The floor plan is a separate choice
- * and needs sharing to be on.
+ * and needs sharing to be on. If an admin removed it from Explore, the reason
+ * shows here until the owner shares it again.
  */
 function ShareProjectControl() {
   const { activeProject, updateActiveProject } = useProjects();
@@ -36,7 +37,7 @@ function ShareProjectControl() {
     setSaving(true);
     try {
       const { project } = await apiRequest(`/projects/${activeProject.id}/sharing`, { method: 'PATCH', body: { shareInExplore, shareFloorPlan } });
-      updateActiveProject({ shareInExplore: project.shareInExplore, shareFloorPlan: project.shareFloorPlan });
+      updateActiveProject({ shareInExplore: project.shareInExplore, shareFloorPlan: project.shareFloorPlan, exploreRemovedReason: project.exploreRemovedReason });
     } catch (error) {
       showToast(error.message || 'Could not change sharing. Please try again.');
     } finally {
@@ -63,6 +64,11 @@ function ShareProjectControl() {
             : 'Not shared. Turn on to let others see this project’s name, size, cost and materials, without its owner or location.'}
         </Typography>
       </Stack>
+      {!shared && activeProject.exploreRemovedReason && (
+        <Typography sx={{ fontSize: '0.78rem', color: colors.iconRedFg, mt: 0.5, overflowWrap: 'anywhere' }}>
+          An admin removed this project from Explore: {activeProject.exploreRemovedReason}. You can share it again once that is fixed.
+        </Typography>
+      )}
     </Box>
   );
 }

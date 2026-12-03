@@ -30,6 +30,8 @@ export function toPublicProject(row) {
     // Explore Projects sharing (migration 046), off by default.
     shareInExplore: Boolean(row.share_in_explore),
     shareFloorPlan: Boolean(row.share_floor_plan),
+    // Set when an admin took it out of Explore (migration 048); cleared on re-share.
+    exploreRemovedReason: row.explore_removed_reason ?? null,
     createdAt: row.created_at,
     // Only the project list query selects this column.
     ...(row.has_brand_selection !== undefined && { hasBrandSelection: Boolean(row.has_brand_selection) }),

@@ -107,7 +107,7 @@ export const downloadQuotationFile = (storedName, displayName) =>
 
 /**
  * Read-only saved admin audit trail. Only the server writes to it (see logAdminActivity in admin.controller.js).
- * @param {{ category?: 'user_management' | 'store_management', limit?: number }} [params]
+ * @param {{ category?: 'user_management' | 'store_management' | 'shared_projects', limit?: number }} [params]
  */
 export const listAdminActivityLog = (params = {}) => {
   const query = new URLSearchParams(
@@ -115,3 +115,10 @@ export const listAdminActivityLog = (params = {}) => {
   ).toString();
   return apiRequest(`/admin/activity-log${query ? `?${query}` : ''}`);
 };
+
+/** Projects shared in Explore, with owners and save counts, plus dashboard numbers. */
+export const listSharedProjects = () => apiRequest('/admin/shared-projects');
+
+/** Takes a project out of Explore; the owner sees the reason. */
+export const removeSharedProject = (id, reason) =>
+  apiRequest(`/admin/shared-projects/${id}/remove`, { method: 'POST', body: { reason } });

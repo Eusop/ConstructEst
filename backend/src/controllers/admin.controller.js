@@ -13,9 +13,12 @@ import { UPLOAD_DIR } from '../middleware/upload.js';
 import { cooldownSecondsLeft, issuePasswordResetCode, generateTemporaryPassword, TEMP_PASSWORD_HOURS, issueEmailVerificationCode } from '../services/passwordReset.service.js';
 import { isValidEmail } from '../utils/email.js';
 import { sendTemporaryPasswordNoticeEmail } from '../services/mailer.service.js';
+import { adminSharedProjects, adminRemoveSharedProject } from '../services/similarProjects.service.js';
+import { logActivity } from '../services/activity.service.js';
 
 // --- Admin activity log ---
-// Permanent log of admin actions ('user_management' and 'store_management'),
+// Permanent log of admin actions ('user_management', 'store_management' and
+// 'shared_projects', migration 048),
 // written after each successful change. There is no update or delete route on
 // purpose, so even admins can't edit or remove entries.
 async function logAdminActivity(adminUserId, category, action, message, metadata = null) {
@@ -27,8 +30,9 @@ async function logAdminActivity(adminUserId, category, action, message, metadata
 
 export const listAdminActivity = asyncHandler(async (req, res) => {
   const { category } = req.query;
-  if (category && !['user_management', 'store_management'].includes(category)) {
-    throw new HttpError(400, 'category must be "user_management" or "store_management".');
+  const categories = ['user_management', 'store_management', 'shared_projects'];
+  if (category && !categories.includes(category)) {
+    throw new HttpError(400, `category must be one of: ${categories.join(', ')}.`);
   }
   const limit = Math.min(Number(req.query.limit) || 50, 200);
 
@@ -560,4 +564,23 @@ export const updateGlobalConstants = asyncHandler(async (req, res) => {
   }
 
   res.json({ constants: await getEffectiveConstants(null) });
+});
+
+// --- Shared Projects (Explore moderation, migration 048) ---
+
+export const listSharedProjects = asyncHandler(async (req, res) => {
+  res.json(await adminSharedProjects());
+});
+
+// Remove a project from Explore with a reason. The owner sees it in their
+// Dashboard's recent activity and on the project's share switch.
+export const removeSharedProject = asyncHandler(async (req, res) => {
+  const removed = await adminRemoveSharedProject(Number(req.params.id), req.body?.reason);
+  await logAdminActivity(
+    req.user.id, 'shared_projects', 'shared_project_removed',
+    `Removed "${removed.projectName}" by ${removed.ownerName} from Explore: ${removed.reason}`,
+    { projectId: removed.id },
+  );
+  await logActivity(removed.ownerId, removed.id, 'explore_removed', `An admin removed "${removed.projectName}" from Explore: ${removed.reason}`);
+  res.json({ removed: true });
 });

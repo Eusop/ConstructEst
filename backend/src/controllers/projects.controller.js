@@ -337,10 +337,15 @@ export const updateProjectSharing = asyncHandler(async (req, res) => {
   // The floor plan can only be shared while the project itself is shared.
   const floorPlan = shareInExplore && shareFloorPlan === true;
   await query(
-    `UPDATE projects SET share_in_explore = ?, share_floor_plan = ?,
-       shared_at = CASE WHEN ? = 0 THEN NULL WHEN share_in_explore = 1 THEN shared_at ELSE NOW() END
+    // shared_at comes first: MySQL runs these left to right, so it must read
+    // share_in_explore before this query changes it.
+    `UPDATE projects SET
+       shared_at = CASE WHEN ? = 0 THEN NULL WHEN share_in_explore = 1 THEN shared_at ELSE NOW() END,
+       share_in_explore = ?, share_floor_plan = ?,
+       -- Sharing again clears an admin's removal note.
+       explore_removed_reason = CASE WHEN ? = 1 THEN NULL ELSE explore_removed_reason END
      WHERE id = ?`,
-    [shareInExplore ? 1 : 0, floorPlan ? 1 : 0, shareInExplore ? 1 : 0, project.id],
+    [shareInExplore ? 1 : 0, shareInExplore ? 1 : 0, floorPlan ? 1 : 0, shareInExplore ? 1 : 0, project.id],
   );
   const [updated] = await query('SELECT * FROM projects WHERE id = ?', [project.id]);
   res.json({ project: toPublicProject(updated) });

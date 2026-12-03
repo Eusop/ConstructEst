@@ -80,6 +80,8 @@ CREATE TABLE projects (
   share_floor_plan TINYINT(1) NOT NULL DEFAULT 0,
   shared_at TIMESTAMP NULL,
   floor_plan_preview JSON NULL,
+  explore_removed_reason VARCHAR(255) NULL,
+  explore_removed_at TIMESTAMP NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_projects_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
@@ -329,10 +331,20 @@ CREATE TABLE activity_log (
 CREATE TABLE admin_activity_log (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   admin_user_id INT UNSIGNED NOT NULL,
-  category ENUM('user_management', 'store_management') NOT NULL,
+  category ENUM('user_management', 'store_management', 'shared_projects') NOT NULL,
   action VARCHAR(50) NOT NULL,
   message VARCHAR(500) NOT NULL,
   metadata JSON NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_admin_activity_admin FOREIGN KEY (admin_user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Explore: other users' shared projects a user saved (migration 047).
+CREATE TABLE explore_saves (
+  user_id INT UNSIGNED NOT NULL,
+  project_id INT UNSIGNED NOT NULL,
+  saved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, project_id),
+  CONSTRAINT fk_explore_saves_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_explore_saves_project FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

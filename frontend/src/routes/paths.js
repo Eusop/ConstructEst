@@ -28,6 +28,7 @@ export const ADMIN_ROUTES = {
   STORES: '/admin/stores',
   MATERIALS: '/admin/materials',
   ACTIVITY_LOG: '/admin/activity-log',
+  SHARED_PROJECTS: '/admin/shared-projects',
   SETTINGS: '/admin/settings',
   PROFILE: '/admin/profile',
 };
