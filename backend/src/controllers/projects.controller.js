@@ -87,8 +87,13 @@ async function loadCurrentEstimation(projectId) {
 
 export const listProjects = asyncHandler(async (req, res) => {
   // has_brand_selection lets the client mark a project Complete after a reload.
+  // Only the columns toPublicProject uses: with p.* MySQL 8 also sorts the
+  // floor_plan_preview JSON and fails with "Out of sort memory" (live, Dec 2026).
   const rows = await query(
-    `SELECT p.*, EXISTS(SELECT 1 FROM project_brand_selections b WHERE b.project_id = p.id) AS has_brand_selection
+    `SELECT p.id, p.project_name, p.location, p.budget_ceiling, p.storeys, p.include_roofing,
+            p.second_floor_dxf_path, p.status, p.selected_store_id, p.share_in_explore,
+            p.share_floor_plan, p.explore_removed_reason, p.created_at,
+            EXISTS(SELECT 1 FROM project_brand_selections b WHERE b.project_id = p.id) AS has_brand_selection
      FROM projects p WHERE p.user_id = ? ORDER BY p.created_at DESC`,
     [req.user.id],
   );
