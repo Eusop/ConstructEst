@@ -18,6 +18,7 @@ import { apiRequest } from '../services/apiClient';
 import { useToast } from '../context/ToastContext';
 import { useProjects } from '../context/ProjectsContext';
 import { keepDecimal } from '../utils/validators';
+import { formatMeasurement, formatPeso } from '../utils/formatNumbers';
 import { colors } from '../theme/palette';
 
 const EMPTY_SEARCH = { area: '', storeys: '', budget: '' };
@@ -37,21 +38,30 @@ function buildQuery({ search, order, view, similarTo }, page) {
   return params.toString();
 }
 
+// What a search was for, e.g. "50 m² · 1 storey · ₱1,000,000.00".
+function searchSummary({ area, storeys, budget }) {
+  return [
+    area && formatMeasurement(Number(area), ' m²'),
+    storeys && `${storeys} storey${storeys === '1' ? '' : 's'}`,
+    budget && formatPeso(Number(budget)),
+  ].filter(Boolean).join(' · ');
+}
+
 /**
  * Explore Projects: browse houses other users chose to share, to see what a
- * house of a given floor area and number of storeys costs. Optional search by
- * floor area, storeys and budget, ranked by importance (Nov 3 2026 defense
- * recommendation). ?similarTo=<project id> (Find similar projects on the
- * Results page) searches with that project's own specs. Tabs show the user's
- * own shared projects and the ones they saved. Owners and locations are
- * never shown.
+ * house of a given floor area and number of storeys costs. Layout, top to
+ * bottom: tabs (All shared, My shared, Saved), one search row (floor area,
+ * storeys, budget), then the results line with the priority ("Ranked by"),
+ * shown only after a search since it only changes the match order (Nov 3 2026
+ * defense recommendation). ?similarTo=<project id> (Find similar projects on
+ * the Results page) searches with that project's own specs. Owners and
+ * locations are never shown.
  */
 function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { showToast } = useToast();
   const { updateProjectById } = useProjects();
   const [search, setSearch] = useState(EMPTY_SEARCH);
-  const [order, setOrder] = useState(DEFAULT_PRIORITY);
   // What the feed was last loaded with; the form can change before Search.
   const [applied, setApplied] = useState(() => ({
     search: EMPTY_SEARCH, order: DEFAULT_PRIORITY, view: 'all', similarTo: searchParams.get('similarTo') || '',
@@ -95,18 +105,18 @@ function ExplorePage() {
     const value = name === 'storeys' ? event.target.value : keepDecimal(event.target.value);
     setSearch((prev) => ({ ...prev, [name]: value }));
   };
-  const hasSearch = Object.values(search).some((v) => v !== '') || order.join() !== DEFAULT_PRIORITY.join();
-
   const clearSearch = () => {
     dropSimilar();
     setSearch(EMPTY_SEARCH);
-    setOrder(DEFAULT_PRIORITY);
     setApplied((prev) => ({ ...prev, search: EMPTY_SEARCH, order: DEFAULT_PRIORITY, similarTo: '' }));
   };
-  const runSearch = () => {
+  const runSearch = (event) => {
+    event.preventDefault(); // a form, so Enter also searches
     dropSimilar();
-    setApplied((prev) => ({ ...prev, search, order, similarTo: '' }));
+    setApplied((prev) => ({ ...prev, search, similarTo: '' }));
   };
+  // The priority re-ranks the current results right away.
+  const changeOrder = (event) => setApplied((prev) => ({ ...prev, order: event.target.value.split(',') }));
 
   const toggleSave = async (project) => {
     setSavingId(project.id);
@@ -146,29 +156,31 @@ function ExplorePage() {
   };
 
   const viewInfo = VIEWS[applied.view];
-  const countText = `${meta.total} ${viewInfo.count}${meta.total === 1 ? '' : 's'}${meta.searching ? ', best match first' : ', newest first'}`;
+  const countText = `${meta.total} ${viewInfo.count}${meta.total === 1 ? '' : 's'}`;
+  const similarName = applied.similarTo && meta.similarTo ? meta.similarTo.projectName : null;
+  const appliedSummary = searchSummary(applied.search);
 
   return (
-    <Stack spacing={2.5} sx={{ minWidth: 0 }}>
+    <Stack spacing={2} sx={{ minWidth: 0 }}>
       <Box>
         <Typography component="h1" sx={{ fontWeight: 800, fontSize: { xs: '1.15rem', sm: '1.4rem' }, color: 'text.primary' }}>Explore projects</Typography>
         <Typography sx={{ color: 'text.secondary', fontSize: { xs: '0.8rem', sm: '0.9rem' } }}>
-          Houses other users shared, to see what a house of a given size costs. Costs use today&apos;s prices at the cheapest
-          store that sells every material. Owners and locations are never shown.
+          See what houses like yours cost, at today&apos;s prices. Owners and locations stay hidden.
         </Typography>
       </Box>
 
-      <Paper elevation={0} sx={{ borderRadius: 3, bgcolor: 'common.white', boxShadow: '0 2px 10px rgba(20, 30, 60, 0.06)', p: { xs: 2, md: 2.5 } }}>
-        <Typography sx={{ fontWeight: 700, fontSize: '0.95rem', mb: 1.25 }}>Find houses like yours</Typography>
-        {meta.similarTo && applied.similarTo && (
-          <Box sx={{ bgcolor: colors.iconBlueBg, color: colors.iconBlueFg, borderRadius: 2, px: 1.5, py: 1, mb: 1.5 }}>
-            <Typography sx={{ fontSize: '0.83rem', fontWeight: 600, overflowWrap: 'anywhere' }}>
-              Showing projects like your project &quot;{meta.similarTo.projectName}&quot;. Change a value and press Search to look for something else.
-            </Typography>
-          </Box>
-        )}
-        {/* Phones: one per row. Tablets: 2 x 2. Wide screens: all 4 in one row. */}
-        <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr)' } }}>
+      <Box sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
+        <Tabs value={applied.view} onChange={(event, view) => setApplied((prev) => ({ ...prev, view }))} variant="scrollable" scrollButtons={false}>
+          {Object.entries(VIEWS).map(([key, v]) => <Tab key={key} value={key} label={v.label} sx={{ textTransform: 'none', fontWeight: 700 }} />)}
+        </Tabs>
+      </Box>
+
+      <Paper
+        component="form" onSubmit={runSearch} elevation={0}
+        sx={{ borderRadius: 3, bgcolor: 'common.white', boxShadow: '0 2px 10px rgba(20, 30, 60, 0.06)', p: { xs: 1.5, md: 2 } }}
+      >
+        {/* Phones: stacked with a full-width Search. Wider: one row. */}
+        <Box sx={{ display: 'grid', gap: 1.25, alignItems: 'center', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr)) auto' } }}>
           <TextField
             size="small" label="Floor area" value={search.area} onChange={setField('area')} fullWidth
             slotProps={{ htmlInput: { inputMode: 'decimal' }, input: { endAdornment: <InputAdornment position="end">m²</InputAdornment> } }}
@@ -182,45 +194,43 @@ function ExplorePage() {
             size="small" label="Budget ceiling" value={search.budget} onChange={setField('budget')} fullWidth
             slotProps={{ htmlInput: { inputMode: 'decimal' }, input: { startAdornment: <InputAdornment position="start">₱</InputAdornment> } }}
           />
-          {/* Most important first; weighted 3, 2 and 1 in the match score. */}
-          <TextField
-            size="small" select label="Priority" value={order.join(',')} onChange={(event) => setOrder(event.target.value.split(','))} fullWidth
-          >
-            {PRIORITY_ORDERS.map((o) => (
-              <MenuItem key={o.join(',')} value={o.join(',')}>{o.map((key) => PRIORITY_LABELS[key]).join(' › ')}</MenuItem>
-            ))}
-          </TextField>
-        </Box>
-        <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', mt: 1 }}>
-          Priority: what counts most when ranking matches, first to last. Leave a field blank to ignore it.
-        </Typography>
-        <Stack direction="row" spacing={1} sx={{ mt: 1.75, justifyContent: { xs: 'stretch', sm: 'flex-end' } }}>
-          <Button onClick={clearSearch} disabled={!hasSearch && !meta.searching} sx={{ flex: { xs: 1, sm: 'none' } }}>
-            Clear
-          </Button>
           <Button
-            variant="contained" disableElevation onClick={runSearch}
-            sx={{ bgcolor: colors.accentBlue, '&:hover': { bgcolor: colors.accentBlueDark }, flex: { xs: 1, sm: 'none' } }}
+            type="submit" variant="contained" disableElevation
+            sx={{ bgcolor: colors.accentBlue, '&:hover': { bgcolor: colors.accentBlueDark }, minHeight: 40, px: 3 }}
           >
             Search
           </Button>
-        </Stack>
+        </Box>
       </Paper>
 
-      <Box sx={{ borderBottom: '1px solid', borderColor: 'divider' }}>
-        <Tabs
-          value={applied.view}
-          onChange={(event, view) => setApplied((prev) => ({ ...prev, view }))}
-          variant="scrollable"
-          scrollButtons={false}
-        >
-          {Object.entries(VIEWS).map(([key, v]) => <Tab key={key} value={key} label={v.label} sx={{ textTransform: 'none', fontWeight: 700 }} />)}
-        </Tabs>
-      </Box>
-
-      <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>
-        {meta.total === 0 && !loading ? '' : countText}
-      </Typography>
+      {/* Results line: what was searched, the count, and the priority. */}
+      <Stack spacing={1}>
+        {(similarName || appliedSummary) && (
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', flexWrap: 'wrap', rowGap: 0.25 }}>
+            <Typography sx={{ fontSize: '0.88rem', fontWeight: 600, color: 'text.primary', overflowWrap: 'anywhere' }}>
+              {similarName ? <>Projects like your &quot;{similarName}&quot;</> : <>Results for {appliedSummary}</>}
+            </Typography>
+            <Button size="small" onClick={clearSearch} sx={{ minWidth: 0, p: 0, fontWeight: 700, color: colors.accentBlue }}>✕ Clear</Button>
+          </Stack>
+        )}
+        {!(meta.total === 0 && !loading) && (
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={{ xs: 1, sm: 1.5 }} sx={{ alignItems: { sm: 'center' } }}>
+            <Typography sx={{ fontSize: '0.85rem', color: 'text.secondary' }}>
+              {countText}{meta.searching ? ', best match first' : ', newest first'}
+            </Typography>
+            {meta.searching && (
+              <TextField
+                size="small" select label="Ranked by" value={applied.order.join(',')} onChange={changeOrder}
+                sx={{ minWidth: { sm: 290 } }}
+              >
+                {PRIORITY_ORDERS.map((o) => (
+                  <MenuItem key={o.join(',')} value={o.join(',')}>{o.map((key) => PRIORITY_LABELS[key]).join(' › ')}</MenuItem>
+                ))}
+              </TextField>
+            )}
+          </Stack>
+        )}
+      </Stack>
 
       {error && <Typography sx={{ color: colors.iconRedFg, fontSize: '0.9rem' }}>{error}</Typography>}
       {!error && !loading && items.length === 0 && (

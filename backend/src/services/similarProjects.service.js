@@ -69,6 +69,12 @@ async function sharedProjects(viewerId, view = 'all') {
   );
 }
 
+// How many users saved a project (shown to its owner only).
+async function saveCount(projectId) {
+  const [{ n }] = await query('SELECT COUNT(*) AS n FROM explore_saves WHERE project_id = ?', [projectId]);
+  return Number(n);
+}
+
 // Ids of the projects the viewer saved, to mark each card.
 async function savedIds(viewerId) {
   const rows = await query('SELECT project_id FROM explore_saves WHERE user_id = ?', [viewerId]);
@@ -103,6 +109,8 @@ async function describe(row, viewerId, saved = new Set()) {
     sharedAt: row.shared_at ?? null,
     isYours: row.user_id === viewerId,
     isSaved: saved.has(row.id),
+    // Save count only for the owner; other users never see it.
+    ...(row.user_id === viewerId ? { saves: await saveCount(row.id) } : {}),
   };
 }
 

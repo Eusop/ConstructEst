@@ -3,19 +3,21 @@ import Stack from '@mui/material/Stack';
 import Paper from '@mui/material/Paper';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
+import Tooltip from '@mui/material/Tooltip';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import SharedFloorPlan from './SharedFloorPlan';
 import { formatMeasurement, formatPeso, formatQuantity } from '../../../utils/formatNumbers';
+import { timeAgo, fullDateTime } from '../data/sharedTime';
 import { colors } from '../../../theme/palette';
 
-const sharedDate = (value) => new Date(value).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 const pill = (bg, fg) => ({ bgcolor: bg, color: fg, borderRadius: 999, px: 1, py: 0.2 });
 
 /**
  * One shared project in the Explore feed: its name and size (never the owner
  * or location), its cost at today's prices and key quantities. Click opens details.
- * Other users' projects have a Save button; the viewer's own show when they
- * were shared, whether the floor plan is included, and a Stop sharing button.
+ * Every card says when it was shared. Other users' projects have a Save
+ * button; the viewer's own show how many users saved them (owner only) and a
+ * Stop sharing button.
  *
  * @param {object} props
  * @param {object} props.project Item from GET /api/explore.
@@ -41,7 +43,6 @@ function ExploreProjectCard({ project, onOpen, onToggleSave, onUnshare, saving =
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography sx={{ fontWeight: 700, fontSize: '0.98rem', color: 'text.primary', overflowWrap: 'anywhere' }}>{project.projectName}</Typography>
-          <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>{project.label}</Typography>
         </Box>
         {project.matchPercent != null && (
           <Box sx={pill(colors.iconGreenBg, colors.iconGreenFg)}>
@@ -80,11 +81,19 @@ function ExploreProjectCard({ project, onOpen, onToggleSave, onUnshare, saving =
           </Button>
         )}
       </Stack>
-      {project.isYours && project.sharedAt && (
-        <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', mt: -0.5 }}>
-          Shared {sharedDate(project.sharedAt)} · Floor plan {project.hasFloorPlan ? 'included' : 'not included'}
+      {/* Full width, so the pills and buttons do not squeeze it. */}
+        <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', mt: -0.75 }}>
+          {project.label}
+          {project.sharedAt && (
+            <>
+              {' · '}
+              <Tooltip title={fullDateTime(project.sharedAt)}>
+                <span>Shared {timeAgo(project.sharedAt)}</span>
+              </Tooltip>
+            </>
+          )}
+          {project.isYours && project.saves != null && ` · ${project.saves} save${project.saves === 1 ? '' : 's'}`}
         </Typography>
-      )}
 
       {project.hasFloorPlan && <SharedFloorPlan projectId={project.id} height={140} />}
 

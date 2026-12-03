@@ -17,6 +17,7 @@ import SharedFloorPlan from './SharedFloorPlan';
 import { apiRequest } from '../../../services/apiClient';
 import { formatMeasurement, formatPeso, formatQuantity } from '../../../utils/formatNumbers';
 import { useIsMobile } from '../../../hooks/useIsMobile';
+import { fullDateTime } from '../data/sharedTime';
 import { colors } from '../../../theme/palette';
 
 const CELL = { fontSize: '0.8rem', py: 0.75, px: 1 };
@@ -53,17 +54,38 @@ function ExploreDetailDialog({ projectId, onClose, onUnshare, busy = false }) {
     <Dialog open={projectId != null} onClose={onClose} maxWidth="md" fullWidth fullScreen={isMobile} disableScrollLock>
       <DialogTitle sx={{ fontWeight: 700, overflowWrap: 'anywhere' }}>
         {detail?.projectName ?? 'Shared project'}
-        {detail && <Typography component="span" sx={{ display: 'block', fontSize: '0.85rem', color: 'text.secondary' }}>{detail.label}</Typography>}
+        {/* One detail per line: size, when shared, and saves (owner only). */}
+        {detail && [
+          detail.label,
+          detail.sharedAt && `Shared ${fullDateTime(detail.sharedAt)}`,
+          detail.isYours && detail.saves != null && `${detail.saves} save${detail.saves === 1 ? '' : 's'}`,
+        ].filter(Boolean).map((line) => (
+          <Typography key={line} component="span" sx={{ display: 'block', fontSize: '0.85rem', fontWeight: 400, color: 'text.secondary' }}>
+            {line}
+          </Typography>
+        ))}
       </DialogTitle>
       <DialogContent dividers>
         {error && <Typography sx={{ color: colors.iconRedFg, fontSize: '0.9rem' }}>{error}</Typography>}
         {!error && !detail && <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}><CircularProgress size={26} /></Box>}
         {detail && (
           <Stack spacing={2.5}>
-            <Typography sx={{ fontSize: '0.88rem', color: 'text.primary' }}>
-              {formatMeasurement(detail.floorArea, ' m²')} · {detail.storeys} storey{detail.storeys === 1 ? '' : 's'} · Budget ceiling {formatPeso(detail.budgetCeiling)}
-              {detail.estimatedTotal != null && <> · <strong>{formatPeso(detail.estimatedTotal)}</strong> ({formatPeso(detail.costPerSqm)} per m²) at {detail.storeName}</>}
-            </Typography>
+            {/* One fact per line, label on the left. */}
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 2, rowGap: 0.5, fontSize: '0.88rem' }}>
+              {[
+                ['Floor area', formatMeasurement(detail.floorArea, ' m²')],
+                ['Storeys', detail.storeys],
+                ['Budget ceiling', formatPeso(detail.budgetCeiling)],
+                ['Estimated cost', detail.estimatedTotal != null
+                  ? <><strong>{formatPeso(detail.estimatedTotal)}</strong> ({formatPeso(detail.costPerSqm)} per m²) at {detail.storeName}</>
+                  : 'No store sells every material'],
+              ].map(([label, value]) => (
+                <Box key={label} sx={{ display: 'contents' }}>
+                  <Typography sx={{ fontSize: 'inherit', color: 'text.secondary' }}>{label}</Typography>
+                  <Typography sx={{ fontSize: 'inherit', color: 'text.primary', minWidth: 0 }}>{value}</Typography>
+                </Box>
+              ))}
+            </Box>
 
             {detail.hasFloorPlan && <SharedFloorPlan projectId={detail.id} height={230} showSecondFloor />}
 
